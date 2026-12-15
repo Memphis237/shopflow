@@ -6,6 +6,9 @@ import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.retry.annotation.Retry;
 
 /**
  * Adaptateur entre order-service et catalog-service.
@@ -25,6 +28,9 @@ public class CatalogGateway {
      * @throws InvalidOrderException       produit inconnu (404 du catalogue) ou inactif
      * @throws CatalogUnavailableException catalogue arrêté, trop lent ou en erreur 5xx
      */
+
+    @Retry(name = "catalog")
+    @CircuitBreaker(name = "catalog", fallbackMethod = "catalogFallback")
     public ProductView getActiveProduct(Long productId) {
         ProductView product;
         try {
@@ -40,5 +46,21 @@ public class CatalogGateway {
             throw new InvalidOrderException("Produit inactif : " + productId);
         }
         return product;
+    }
+
+    /**
+     * Méthode de repli appelée lorsque le circuit breaker
+     * refuse un appel au catalogue.
+     */
+    private ProductView catalogFallback(
+            Long productId,
+            CallNotPermittedException e) {
+
+        log.warn(
+                "Catalogue indisponible : circuit ouvert pour le produit {}",
+                productId
+        );
+
+        throw new CatalogUnavailableException(e);
     }
 }
