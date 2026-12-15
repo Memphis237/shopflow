@@ -1,0 +1,17 @@
+meta {
+  name: GET products-999
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{catalog}}/api/v1/products/999
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

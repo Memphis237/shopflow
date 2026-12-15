@@ -1,0 +1,17 @@
+meta {
+  name: Order health
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{orderDirect}}/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

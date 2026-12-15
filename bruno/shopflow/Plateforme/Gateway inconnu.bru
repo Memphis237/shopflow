@@ -1,0 +1,17 @@
+meta {
+  name: Gateway inconnu
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{gateway}}/api/v1/inconnu
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

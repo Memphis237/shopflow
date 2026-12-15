@@ -1,0 +1,20 @@
+meta {
+  name: Circuit breakers
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{orderDirect}}/actuator/circuitbreakers
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Contenu", function () {
+    expect(res.getBody().circuitBreakers.catalog.state).to.equal("CLOSED");
+  });
+}

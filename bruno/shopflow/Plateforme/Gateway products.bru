@@ -1,0 +1,17 @@
+meta {
+  name: Gateway products
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{gateway}}/api/v1/products
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Config Server
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8888/order-service/default
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Contenu", function () {
+    const names = res.getBody().propertySources.map(p => p.name); expect(names.some(n => n.endsWith("order-service.yml"))).to.equal(true); expect(names.some(n => n.endsWith("application.yml"))).to.equal(true);
+  });
+}

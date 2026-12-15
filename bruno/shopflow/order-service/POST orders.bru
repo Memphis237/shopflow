@@ -1,0 +1,40 @@
+meta {
+  name: POST orders
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{order}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+body:json {
+{
+  "customerId": "c-1",
+  "lines": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+}
+
+script:post-response {
+  bru.setVar("orderId", res.getBody().id);
+}
+
+tests {
+  test("HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("Contenu", function () {
+    expect(res.getBody().status).to.equal("PENDING"); expect(res.getBody().total).to.equal(229.70);
+  });
+}

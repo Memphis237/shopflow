@@ -1,0 +1,24 @@
+meta {
+  name: Eureka
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8761/eureka/apps
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Contenu", function () {
+    const names = res.getBody().applications.application.map(a => a.name.toUpperCase()); expect(names).to.include.members(["CATALOG-SERVICE","ORDER-SERVICE","INVENTORY-SERVICE","PAYMENT-SERVICE","NOTIFICATION-SERVICE","GATEWAY"]);
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: GET orders
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{order}}/api/v1/orders/{{orderId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

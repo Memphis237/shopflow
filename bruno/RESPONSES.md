@@ -56,3 +56,10 @@ Le circuit breaker voit passer 3 tentatives pour une seule
 commande, car le Retry englobe le circuit breaker.
 Si le circuit est ouvert, les appels sont bloqués sans
 contacter le catalogue.
+
+### Q1.8
+Non, il n'est pas nécessaire d'ouvrir une nouvelle Pull Request.
+On effectue les corrections sur la même branche, puis on fait
+un git add, un git commit et un git push.
+La Pull Request est automatiquement mise à jour et le binôme
+peut relire et approuver les modifications.
