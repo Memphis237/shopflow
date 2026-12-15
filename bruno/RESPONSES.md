@@ -89,3 +89,33 @@ Authentification, limitation du débit et journalisation des requêtes.
 ### Q2.7
 Trois pull request faciliteraient la relecture et les tests de chaque brique, 
 mais augmenteraient le nombre de fusions et la coordination entre les briques dépendantes.
+
+### Q3.1
+La clé orderId dirige les événements d’une même commande vers la même partition, 
+ce qui conserve leur ordre de publication.
+
+### Q3.2
+Une bibliothèque partagée couplerait les versions des services. Chaque service 
+garde son record et respecte le contrat JSON.
+
+### Q3.3
+Inventory devrait appeler order-service pour récupérer les lignes, ce qui réintroduirait 
+un couplage synchrone et une dépendance à sa disponibilité.
+
+### Q3.4
+Un envoi avant le commit pourrait annoncer une commande dont la transaction est 
+ensuite annulée. On publie après validation de la transaction.
+
+### Q3.5
+Le Transactional Outbox enregistre l’événement dans la même transaction que la commande. 
+Un processus le publie ensuite dans Kafka avec des nouvelles tentatives en cas d’échec.
+
+### Q3.6
+Les groupes inventory et notification ont chacun leurs offsets et reçoivent 
+tous les événements. Avec le même groupe, ils se partageraient les partitions et donc les messages.
+
+### Q3.7
+Non, order-service publie dans Kafka sans appeler inventory-service. Celui-ci peut traiter les événements à son redémarrage.
+
+### Q3.8
+--force-with-lease refuse d’écraser une branche distante qui a changé depuis la dernière référence connue, contrairement à --force.
