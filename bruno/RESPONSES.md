@@ -29,3 +29,30 @@ Si 200 clients passent des commandes en même temps, les requêtes peuvent toute
 Le Circuit Breaker fonctionne comme un disjoncteur électrique : il protège `order-service` en coupant les appels vers `catalog-service` lorsque trop d'erreurs sont détectées. Il évite ainsi de continuer à solliciter un service indisponible et de surcharger les ressources.
 
 Après une période d'attente, le disjoncteur passe en mode semi-ouvert (HALF-OPEN) et autorise quelques appels de test. Si ces appels réussissent, il se referme (CLOSED) et les appels normaux reprennent. Si les tests échouent, il s'ouvre à nouveau (OPEN) et bloque les appels.
+
+### Q1.3
+On place l'annotation dans CatalogGateway pour protéger uniquement
+l'appel au catalogue, sans prendre en compte les autres erreurs
+liées à la création d'une commande.
+
+### Q1.4
+Un appel depuis la même classe ne passe pas par le proxy Spring.
+Le circuit breaker ne serait donc pas appliqué et le fallback
+ne serait pas exécuté.
+
+### Q1.5
+Non, un produit inconnu est une erreur métier et non une panne
+du catalogue. Il faut donc ignorer l'exception
+`com.shopflow.order.exception.InvalidOrderException`.
+
+### Q1.6
+Retenter un POST de paiement risque de débiter plusieurs fois
+le client si le premier paiement a réussi mais que sa réponse
+a été perdue. Contrairement au GET, le POST n'est pas
+nécessairement idempotent.
+
+### Q1.7
+Le circuit breaker voit passer 3 tentatives pour une seule
+commande, car le Retry englobe le circuit breaker.
+Si le circuit est ouvert, les appels sont bloqués sans
+contacter le catalogue.
