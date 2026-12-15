@@ -49,6 +49,7 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
     // Base en mémoire : rien à installer pour démarrer
     runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'com.mysql:mysql-connector-j'
     // Spring Boot 4 est découpé en modules : la console H2 a le sien
     runtimeOnly 'org.springframework.boot:spring-boot-h2console'
     // Pour passer à PostgreSQL : voir le commentaire dans application.yml
