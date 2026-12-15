@@ -119,3 +119,34 @@ Non, order-service publie dans Kafka sans appeler inventory-service. Celui-ci pe
 
 ### Q3.8
 --force-with-lease refuse d’écraser une branche distante qui a changé depuis la dernière référence connue, contrairement à --force.
+
+
+### Q4.1
+La première étape compile avec le JDK et Gradle ; la seconde ne contient que le JRE et le JAR, donc elle est 
+plus légère. Comparer les tailles réelles après construction avec `docker images` (mesure non effectuée).
+
+### Q4.2
+Compiler dans Docker rend la construction reproductible avec le JDK et le wrapper du projet, sans dépendre 
+d'un JAR local potentiellement ancien.
+
+### Q4.3
+Chaque utilisateur ne peut accéder qu'à sa base. Cela empêche les accès directs aux données des autres services 
+et préserve leur autonomie.
+
+### Q4.4
+Un seul serveur réduit les ressources et simplifie le TP. En production, il constitue un point de panne commun et 
+peut créer une contention.
+
+### Q4.5
+Avec optional:, un service peut démarrer sans la configuration distante et utiliser des valeurs incorrectes. 
+Si MySQL n'est pas prêt, la connexion JPA peut échouer. service_healthy attend que les dépendances répondent à 
+leurs tests de santé avant le démarrage.
+
+### Q4.6
+Un nom de conteneur fixe doit être unique ; un port hôte fixe ne peut être occupé par deux instances. 
+Sans ces contraintes, Compose peut créer plusieurs réplicas.
+
+### Q4.7
+docker compose Down supprime les conteneurs et réseaux mais conserve les volumes nommés. docker compose Down -v supprime aussi ces
+ volumes et donc les données. H2 en mémoire perdait ses données à chaque arrêt, sans volume à gérer.
+
