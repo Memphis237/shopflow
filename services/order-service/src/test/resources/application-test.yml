@@ -2,10 +2,18 @@ spring:
   datasource:
     url: jdbc:h2:mem:order_test;DB_CLOSE_DELAY=-1
     username: sa
-    password:
+    password: null
   jpa:
     hibernate:
       ddl-auto: create-drop
-
+  cloud:
+    config:
+      enabled: false
+  kafka:
+    listener:
+      auto-startup: false
 catalog:
   url: http://localhost:0
+eureka:
+  client:
+    enabled: false

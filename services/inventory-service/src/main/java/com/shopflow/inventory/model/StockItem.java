@@ -52,6 +52,18 @@ public class StockItem {
         this.quantity = newQuantity;
     }
 
+    public boolean canRemove(int amount) { return amount > 0 && quantity >= amount; }
+
+    public void remove(int amount) {
+        if (!canRemove(amount)) throw new IllegalArgumentException("Stock insuffisant");
+        quantity -= amount;
+    }
+
+    public void restore(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Quantité invalide");
+        quantity = Math.addExact(quantity, amount);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

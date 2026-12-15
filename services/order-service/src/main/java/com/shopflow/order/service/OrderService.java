@@ -15,6 +15,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.shopflow.order.event.OrderEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import java.time.Instant;
+import java.util.UUID;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -33,6 +37,7 @@ public class OrderService {
 
     private final OrderRepository repository;
     private final CatalogGateway catalog;
+    private final ApplicationEventPublisher events;
 
     public OrderResponse place(PlaceOrderRequest request) {
         // 1. Interroger le catalogue une seule fois par produit distinct
@@ -50,6 +55,7 @@ public class OrderService {
 
         // 3. Enregistrer la commande et ses lignes (cascade)
         Order saved = repository.save(order);
+        events.publishEvent(toEvent(saved, OrderEvent.Type.CREATED));
         log.info("Commande {} créée pour {} : {} ligne(s), total {} EUR",
                 saved.getId(), saved.getCustomerId(), saved.getLines().size(), saved.getTotal());
         return OrderResponse.from(saved);
@@ -69,8 +75,15 @@ public class OrderService {
     public OrderResponse cancel(Long id) {
         Order order = getOrThrow(id);
         order.cancel();   // lève IllegalOrderStateException si la commande n'est plus PENDING
+        events.publishEvent(toEvent(order, OrderEvent.Type.CANCELLED));
         log.info("Commande {} annulée", id);
         return OrderResponse.from(order);
+    }
+
+    private OrderEvent toEvent(Order order, OrderEvent.Type type) {
+        return new OrderEvent(UUID.randomUUID(), type, order.getId(), order.getCustomerId(),
+                order.getTotal(), order.getLines().stream()
+                .map(line -> new OrderEvent.Line(line.getProductId(), line.getQuantity())).toList(), Instant.now());
     }
 
     private Order getOrThrow(Long id) {

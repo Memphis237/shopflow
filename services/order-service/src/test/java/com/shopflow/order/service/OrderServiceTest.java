@@ -36,6 +36,9 @@ class OrderServiceTest {
     @Mock
     CatalogGateway catalog;
 
+    @Mock
+    org.springframework.context.ApplicationEventPublisher events;
+
     @InjectMocks
     OrderService service;
 
