@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+          - id: catalog
+            uri: lb://catalog-service
+            predicates:
+            - Path=/api/v1/products/**
+          - id: order
+            uri: lb://order-service
+            predicates:
+            - Path=/api/v1/orders/**
+          - id: inventory
+            uri: lb://inventory-service
+            predicates:
+            - Path=/api/v1/stock/**
+          - id: payment
+            uri: lb://payment-service
+            predicates:
+            - Path=/api/v1/payments/**
+          - id: notification
+            uri: lb://notification-service
+            predicates:
+            - Path=/api/v1/notifications/**
