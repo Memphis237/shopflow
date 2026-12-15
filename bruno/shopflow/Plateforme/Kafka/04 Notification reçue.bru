@@ -1,0 +1,21 @@
+meta {
+  name: Notification reçue
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{notification}}/api/v1/notifications
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  await bru.sleep(1000);
+}
+
+tests {
+  test("Résultat attendu", function () {
+    expect(res.getStatus()).to.equal(200); expect(res.getBody().some(e => e.to === "kafka-test@shopflow.example" && e.subject.includes("reçue") && e.body.includes("commande " + bru.getVar("kafkaOrderId") + " "))).to.equal(true);
+  });
+}

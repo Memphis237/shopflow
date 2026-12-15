@@ -1,0 +1,17 @@
+meta {
+  name: Annuler commande
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{order}}/api/v1/orders/{{kafkaOrderId}}/cancel
+  body: none
+  auth: none
+}
+
+tests {
+  test("Résultat attendu", function () {
+    expect(res.getStatus()).to.equal(200); expect(res.getBody().status).to.equal("CANCELLED");
+  });
+}

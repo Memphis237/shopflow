@@ -1,0 +1,29 @@
+meta {
+  name: Commande stock insuffisant
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{order}}/api/v1/orders
+  body: json
+  auth: none
+}
+
+body:json {
+{
+  "customerId": "kafka-test",
+  "lines": [
+    {
+      "productId": 8,
+      "quantity": 5
+    }
+  ]
+}
+}
+
+tests {
+  test("Résultat attendu", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
