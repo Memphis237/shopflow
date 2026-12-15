@@ -63,3 +63,29 @@ On effectue les corrections sur la même branche, puis on fait
 un git add, un git commit et un git push.
 La Pull Request est automatiquement mise à jour et le binôme
 peut relire et approuver les modifications.
+
+### Q2.1
+optional: permet de démarrer même si le Config Server est inaccessible.
+Le service risque de démarrer avec une configuration incomplète.
+ 
+### Q2.2
+La configuration est externalisée : on peut modifier les logs Feign 
+et redémarrer sans recompiler. À vérifier en local.
+
+### Q2.3
+Spring Cloud LoadBalancer utilise les instances connues par le client 
+Eureka pour choisir une adresse au moment de l’appel Feign.
+
+### Q2.4
+Résultat attendu : les appels sont répartis entre les deux instances du 
+catalogue (round-robin par défaut). À vérifier dans les logs après enregistrement des deux instances.
+
+### Q2.5
+lb:// indique que la Gateway utilise le load balancing pour résoudre le nom du service.
+
+### Q2.6
+Authentification, limitation du débit et journalisation des requêtes.
+
+### Q2.7
+Trois pull request faciliteraient la relecture et les tests de chaque brique, 
+mais augmenteraient le nombre de fusions et la coordination entre les briques dépendantes.
