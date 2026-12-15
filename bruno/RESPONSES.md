@@ -12,7 +12,10 @@ Comme les requêtes et les tests Bruno sont stockés sous forme de fichiers text
 
 La collection est ainsi versionnée avec le code, ce qui rend les tests plus faciles à partager, à relire et à reproduire sur les deux machines.
 
-Q1.1.2 — Résultats observés
+
+## Partie 1
+
+### Q1.1.2 — Résultats observés
 
 Après avoir arrêté catalog-service, j'ai envoyé cinq fois une requête de création de commande depuis Bruno. Les cinq requêtes ont retourné le code HTTP 503 (Service Unavailable).
 
@@ -31,54 +34,44 @@ Le Circuit Breaker fonctionne comme un disjoncteur électrique : il protège `or
 Après une période d'attente, le disjoncteur passe en mode semi-ouvert (HALF-OPEN) et autorise quelques appels de test. Si ces appels réussissent, il se referme (CLOSED) et les appels normaux reprennent. Si les tests échouent, il s'ouvre à nouveau (OPEN) et bloque les appels.
 
 ### Q1.3
-On place l'annotation dans CatalogGateway pour protéger uniquement
-l'appel au catalogue, sans prendre en compte les autres erreurs
+On place l'annotation dans CatalogGateway pour protéger uniquement l'appel au catalogue, sans prendre en compte les autres erreurs
 liées à la création d'une commande.
 
 ### Q1.4
-Un appel depuis la même classe ne passe pas par le proxy Spring.
-Le circuit breaker ne serait donc pas appliqué et le fallback
+Un appel depuis la même classe ne passe pas par le proxy Spring. Le circuit breaker ne serait donc pas appliqué et le fallback
 ne serait pas exécuté.
 
 ### Q1.5
-Non, un produit inconnu est une erreur métier et non une panne
-du catalogue. Il faut donc ignorer l'exception
+Non, un produit inconnu est une erreur métier et non une panne du catalogue. Il faut donc ignorer l'exception
 `com.shopflow.order.exception.InvalidOrderException`.
 
 ### Q1.6
-Retenter un POST de paiement risque de débiter plusieurs fois
-le client si le premier paiement a réussi mais que sa réponse
-a été perdue. Contrairement au GET, le POST n'est pas
-nécessairement idempotent.
+Retenter un POST de paiement risque de débiter plusieurs fois le client si le premier paiement a réussi mais que sa réponse
+a été perdue. Contrairement au GET, le POST n'est pas nécessairement idempotent.
 
 ### Q1.7
-Le circuit breaker voit passer 3 tentatives pour une seule
-commande, car le Retry englobe le circuit breaker.
-Si le circuit est ouvert, les appels sont bloqués sans
-contacter le catalogue.
+Le circuit breaker voit passer 3 tentatives pour une seule commande, car le Retry englobe le circuit breaker.
+Si le circuit est ouvert, les appels sont bloqués sans contacter le catalogue.
 
 ### Q1.8
-Non, il n'est pas nécessaire d'ouvrir une nouvelle Pull Request.
-On effectue les corrections sur la même branche, puis on fait
-un git add, un git commit et un git push.
-La Pull Request est automatiquement mise à jour et le binôme
+Non, il n'est pas nécessaire d'ouvrir une nouvelle Pull Request. On effectue les corrections sur la même branche, puis on fait
+un git add, un git commit et un git push. La Pull Request est automatiquement mise à jour et le binôme
 peut relire et approuver les modifications.
 
+
+## Partie 2
+
 ### Q2.1
-optional: permet de démarrer même si le Config Server est inaccessible.
-Le service risque de démarrer avec une configuration incomplète.
+optional: permet de démarrer même si le Config Server est inaccessible. Le service risque de démarrer avec une configuration incomplète.
  
 ### Q2.2
-La configuration est externalisée : on peut modifier les logs Feign 
-et redémarrer sans recompiler. À vérifier en local.
+La configuration est externalisée : on peut modifier les logs Feign  et redémarrer sans recompiler. À vérifier en local.
 
 ### Q2.3
-Spring Cloud LoadBalancer utilise les instances connues par le client 
-Eureka pour choisir une adresse au moment de l’appel Feign.
+Spring Cloud LoadBalancer utilise les instances connues par le client Eureka pour choisir une adresse au moment de l’appel Feign.
 
 ### Q2.4
-Résultat attendu : les appels sont répartis entre les deux instances du 
-catalogue (round-robin par défaut). À vérifier dans les logs après enregistrement des deux instances.
+Résultat attendu : les appels sont répartis entre les deux instances du catalogue (round-robin par défaut). À vérifier dans les logs après enregistrement des deux instances.
 
 ### Q2.5
 lb:// indique que la Gateway utilise le load balancing pour résoudre le nom du service.
@@ -87,32 +80,28 @@ lb:// indique que la Gateway utilise le load balancing pour résoudre le nom du 
 Authentification, limitation du débit et journalisation des requêtes.
 
 ### Q2.7
-Trois pull request faciliteraient la relecture et les tests de chaque brique, 
-mais augmenteraient le nombre de fusions et la coordination entre les briques dépendantes.
+Trois pull request faciliteraient la relecture et les tests de chaque brique, mais augmenteraient le nombre de fusions et la coordination entre les briques dépendantes.
+
+
+## Partie 3
 
 ### Q3.1
-La clé orderId dirige les événements d’une même commande vers la même partition, 
-ce qui conserve leur ordre de publication.
+La clé orderId dirige les événements d’une même commande vers la même partition, ce qui conserve leur ordre de publication.
 
 ### Q3.2
-Une bibliothèque partagée couplerait les versions des services. Chaque service 
-garde son record et respecte le contrat JSON.
+Une bibliothèque partagée couplerait les versions des services. Chaque service garde son record et respecte le contrat JSON.
 
 ### Q3.3
-Inventory devrait appeler order-service pour récupérer les lignes, ce qui réintroduirait 
-un couplage synchrone et une dépendance à sa disponibilité.
+Inventory devrait appeler order-service pour récupérer les lignes, ce qui réintroduirait  un couplage synchrone et une dépendance à sa disponibilité.
 
 ### Q3.4
-Un envoi avant le commit pourrait annoncer une commande dont la transaction est 
-ensuite annulée. On publie après validation de la transaction.
+Un envoi avant le commit pourrait annoncer une commande dont la transaction est ensuite annulée. On publie après validation de la transaction.
 
 ### Q3.5
-Le Transactional Outbox enregistre l’événement dans la même transaction que la commande. 
-Un processus le publie ensuite dans Kafka avec des nouvelles tentatives en cas d’échec.
+Le Transactional Outbox enregistre l’événement dans la même transaction que la commande. Un processus le publie ensuite dans Kafka avec des nouvelles tentatives en cas d’échec.
 
 ### Q3.6
-Les groupes inventory et notification ont chacun leurs offsets et reçoivent 
-tous les événements. Avec le même groupe, ils se partageraient les partitions et donc les messages.
+Les groupes inventory et notification ont chacun leurs offsets et reçoivent tous les événements. Avec le même groupe, ils se partageraient les partitions et donc les messages.
 
 ### Q3.7
 Non, order-service publie dans Kafka sans appeler inventory-service. Celui-ci peut traiter les événements à son redémarrage.
@@ -121,13 +110,13 @@ Non, order-service publie dans Kafka sans appeler inventory-service. Celui-ci pe
 --force-with-lease refuse d’écraser une branche distante qui a changé depuis la dernière référence connue, contrairement à --force.
 
 
+## Partie 4
+
 ### Q4.1
-La première étape compile avec le JDK et Gradle ; la seconde ne contient que le JRE et le JAR, donc elle est 
-plus légère. Comparer les tailles réelles après construction avec `docker images` (mesure non effectuée).
+La première étape compile avec le JDK et Gradle ; la seconde ne contient que le JRE et le JAR, donc elle est plus légère. Comparer les tailles réelles après construction avec `docker images` (mesure non effectuée).
 
 ### Q4.2
-Compiler dans Docker rend la construction reproductible avec le JDK et le wrapper du projet, sans dépendre 
-d'un JAR local potentiellement ancien.
+Compiler dans Docker rend la construction reproductible avec le JDK et le wrapper du projet, sans dépendre d'un JAR local potentiellement ancien.
 
 ### Q4.3
 Chaque utilisateur ne peut accéder qu'à sa base. Cela empêche les accès directs aux données des autres services 
@@ -138,15 +127,59 @@ Un seul serveur réduit les ressources et simplifie le TP. En production, il con
 peut créer une contention.
 
 ### Q4.5
-Avec optional:, un service peut démarrer sans la configuration distante et utiliser des valeurs incorrectes. 
-Si MySQL n'est pas prêt, la connexion JPA peut échouer. service_healthy attend que les dépendances répondent à 
+Avec optional:, un service peut démarrer sans la configuration distante et utiliser des valeurs incorrectes. Si MySQL n'est pas prêt, la connexion JPA peut échouer. service_healthy attend que les dépendances répondent à 
 leurs tests de santé avant le démarrage.
 
 ### Q4.6
-Un nom de conteneur fixe doit être unique ; un port hôte fixe ne peut être occupé par deux instances. 
-Sans ces contraintes, Compose peut créer plusieurs réplicas.
+Un nom de conteneur fixe doit être unique ; un port hôte fixe ne peut être occupé par deux instances. Sans ces contraintes, Compose peut créer plusieurs réplicas.
 
 ### Q4.7
-docker compose Down supprime les conteneurs et réseaux mais conserve les volumes nommés. docker compose Down -v supprime aussi ces
- volumes et donc les données. H2 en mémoire perdait ses données à chaque arrêt, sans volume à gérer.
+docker compose Down supprime les conteneurs et réseaux mais conserve les volumes nommés. docker compose Down -v supprime aussi ces volumes et donc les données. H2 en mémoire perdait ses données à chaque arrêt, sans volume à gérer.
+
+ ## Partie 5 — Bilan
+
+### Q5.1 — Architecture finale
+
+```mermaid
+flowchart TD
+    Client --> Gateway
+    Gateway --> Catalog
+    Gateway --> Order
+    Gateway --> Inventory
+    Gateway --> Payment
+    Gateway --> Notification
+
+    Order -->|Feign| Catalog
+    Order -.-> Kafka
+    Kafka -.-> Inventory
+    Kafka -.-> Notification
+
+    Gateway & Catalog & Order & Inventory & Payment & Notification --> Eureka
+    Gateway & Catalog & Order & Inventory & Payment & Notification --> ConfigServer
+
+    subgraph MySQL
+        C[(catalog_db)]
+        O[(order_db)]
+        I[(inventory_db)]
+        P[(payment_db)]
+    end
+
+    Catalog --> C
+    Order --> O
+    Inventory --> I
+    Payment --> P
+```
+
+- Flèches continues : communications synchrones.
+- Flèches pointillées : communications asynchrones.
+
+### Q5.2
+
+Utiliser Kafka pour maintenir une copie locale du catalogue dans order-service. On gagne en disponibilité, mais on perd la cohérence
+immédiate des données.
+
+### Q5.3
+
+La partie 3 (Kafka), car même lorsque notification-service est arrêté, la création d'une commande dans Bruno retourne 201.
+Les notifications sont traitées après son redémarrage.
 
